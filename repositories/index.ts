@@ -1,5 +1,5 @@
 async function requestJson(path: string, init?: RequestInit) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL || "http://https://news.rraanggaaaa.my.id"}${path}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL || "https://news.rraanggaaaa.my.id"}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
