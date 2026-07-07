@@ -1,65 +1,109 @@
-import Image from "next/image";
+import Link from "next/link";
+import { listArticles, listCategories, getSiteSettings } from "@/repositories";
 
-export default function Home() {
+type ContentBlock = {
+  type: string;
+  props?: {
+    text?: string;
+    src?: string;
+    alt?: string;
+    color?: string;
+    bold?: boolean;
+    align?: string;
+  };
+};
+
+function renderBlock(block: ContentBlock) {
+  switch (block.type) {
+    case "heading":
+      return (
+        <h2 className="text-3xl font-semibold leading-tight" style={{ color: block.props?.color || "#f8fafc" }}>
+          {block.props?.text || "Judul"}
+        </h2>
+      );
+    case "paragraph":
+      return (
+        <p
+          className={`mt-4 text-lg leading-8 ${block.props?.bold ? "font-semibold" : "font-normal"}`}
+          style={{ color: block.props?.color || "#f8fafc", textAlign: (block.props?.align as any) || "left" }}
+        >
+          {block.props?.text || "Tulis deskripsi di sini."}
+        </p>
+      );
+    case "image":
+      return (
+        <div className="my-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+          <img src={block.props?.src || "https://placehold.co/1200x700?text=Image"} alt={block.props?.alt || "Gambar"} className="h-auto w-full object-cover" />
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+export default async function HomePage() {
+  const [articles, categories, siteSettings] = await Promise.all([
+    listArticles(),
+    listCategories(),
+    getSiteSettings(),
+  ]);
+
+  const publishedArticles = articles.filter((article) => article.status === "published");
+  const heroBlocks: ContentBlock[] = [
+    { type: "heading", props: { text: siteSettings.siteName, color: "#f8fafc" } },
+    { type: "paragraph", props: { text: siteSettings.siteDescription, color: "#e2e8f0" } },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.18),_transparent_30%),linear-gradient(135deg,_#020617_0%,_#0f172a_50%,_#111827_100%)] text-slate-100">
+      <header className="border-b border-white/10 bg-slate-950/40 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
+          <div>
+            <p className="text-lg font-semibold text-white">{siteSettings.siteName}</p>
+            <p className="text-sm text-slate-400">{siteSettings.siteDescription}</p>
+          </div>
+          <Link href="/admin/login" className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm font-medium text-cyan-100 transition hover:bg-cyan-400/20">
+            Login Admin
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="rounded-[30px] border border-white/10 bg-white/10 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:p-8">
+          {heroBlocks.map((block, index) => (
+            <div key={index}>{renderBlock(block)}</div>
+          ))}
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="rounded-[24px] border border-white/10 bg-white/10 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+          <h2 className="text-xl font-semibold text-white">Kategori</h2>
+          <ul className="mt-4 space-y-3">
+            {categories.map((category) => (
+              <li key={category.id} className="rounded-2xl border border-white/10 bg-slate-950/40 p-3 text-sm text-slate-200">
+                {category.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-[24px] border border-white/10 bg-white/10 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+          <h2 className="text-xl font-semibold text-white">Artikel terbaru</h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            {publishedArticles.map((article) => (
+              <article key={article.id} className="rounded-[20px] border border-white/10 bg-slate-950/40 p-6">
+                <p className="text-sm text-slate-400">{article.status}</p>
+                <h3 className="mt-2 text-xl font-semibold text-white">{article.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-300">{article.excerpt || "Belum ada ringkasan."}</p>
+                <Link href={`/articles/${article.slug}`} className="mt-4 inline-flex text-sm font-medium text-cyan-200">
+                  Baca selengkapnya →
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
