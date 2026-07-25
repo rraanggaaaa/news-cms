@@ -208,9 +208,28 @@ export function ArticleContentBuilder({ initialContent }: { initialContent?: str
 function renderPreview(block: ContentBlock) {
   switch (block.type) {
     case "heading":
-      return <h3 className="text-2xl font-semibold" style={{ color: block.props?.color || "#f8fafc" }}>{block.props?.text || "Judul"}</h3>;
-    case "paragraph":
-      return <p className={`text-base leading-7 ${block.props?.bold ? "font-semibold" : "font-normal"}`} style={{ color: block.props?.color || "#f8fafc", textAlign: (block.props?.align as any) || "left" }}>{block.props?.text || "Paragraf"}</p>;
+      return (
+        <h3
+          className="text-2xl font-semibold whitespace-pre-wrap break-words"
+          style={{
+            color: block.props?.color || "#f8fafc",
+          }}
+        >
+          {block.props?.text || "Judul"}
+        </h3>
+      ); case "paragraph":
+      return (
+        <p
+          className={`text-base leading-7 whitespace-pre-wrap break-words ${block.props?.bold ? "font-semibold" : "font-normal"
+            }`}
+          style={{
+            color: block.props?.color || "#f8fafc",
+            textAlign: (block.props?.align as React.CSSProperties["textAlign"]) || "left",
+          }}
+        >
+          {block.props?.text || "Paragraf"}
+        </p>
+      );
     case "image":
       return <img src={block.props?.src || "https://placehold.co/1200x700?text=Image"} alt={block.props?.alt || "Gambar"} className="h-auto w-full rounded-xl" />;
     case "divider":

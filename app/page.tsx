@@ -76,19 +76,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <div className="rounded-[24px] border border-white/10 bg-white/10 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
-          <h2 className="text-xl font-semibold text-white">Kategori</h2>
-          <ul className="mt-4 space-y-3">
-            {categories.map((category) => (
-              <li key={category.id} className="rounded-2xl border border-white/10 bg-slate-950/40 p-3 text-sm text-slate-200">
-                {category.name}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="grid w-full px-4">
 
-        <div className="rounded-[24px] border border-white/10 bg-white/10 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+        <div className="rounded-3xl border border-white/10 bg-white/10 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
           <h2 className="text-xl font-semibold text-white">Artikel terbaru</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {publishedArticles.map((article) => (
